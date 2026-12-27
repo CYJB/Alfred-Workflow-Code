@@ -12,6 +12,7 @@ let require;
   app.closeAccess(requirePath);
 }
 
+const editor = require('./lib/editor');
 const { Result } = require('./lib/alfred');
 const { Cache } = require('./lib/cache');
 const { fileExistsSync, moveFileSync } = require('./lib/file');
@@ -19,6 +20,9 @@ const { finder } = require('./lib/finder');
 const { basename, summaryPath } = require('./lib/path');
 
 function run(args) {
+  if (editor.isZed && !editor.available) {
+    return Result.error('在 Zed 中打开', '请在 Zed 中运行 cli: install cli binary，或检查 ZED_CLI 路径');
+  }
   const result = new Result();
   ObjC.import("stdlib");
   const historyCount = Number.parseInt($.getenv("HISTORY_COUNT"));
@@ -34,7 +38,7 @@ function run(args) {
       }
     }
     const historyPath = $.getenv("alfred_workflow_data") + '/history.json';
-    if (!fileExistsSync(historyPath) && fileExistsSync('./history.json')) {
+    if (!editor.isZed && !fileExistsSync(historyPath) && fileExistsSync('./history.json')) {
       // 从旧路径迁移到新路径。
       moveFileSync('./history.json', historyPath);
     }
@@ -47,7 +51,7 @@ function run(args) {
         const subtitle = summaryPath(key, 70);
         result.add({
           uid: key,
-          title: `在 Visual Studio Code 中打开文件${suffix} ${basename(key)}`,
+          title: `在 ${editor.name} 中打开文件${suffix} ${basename(key)}`,
           subtitle,
           arg: key,
           mods: {
@@ -60,15 +64,14 @@ function run(args) {
       }
     });
     if (result.length === 0) {
-      return Result.error('在 Visual Studio Code 中打开', '未找到符合条件的历史记录');
+      return Result.error(`在 ${editor.name} 中打开`, '未找到符合条件的历史记录');
     }
   } else {
     // 无查询或禁止历史记录，使用 Finder 中打开的文件(夹)
-    // 使用 Finder 中打开的文件(夹)
     const selection = finder.selection();
-    // 未选择时不打开 vscode。
+    // 未选择时不打开编辑器。
     if (selection.length === 0) {
-      return Result.error('在 Visual Studio Code 中打开', '未选择文件或文件夹');
+      return Result.error(`在 ${editor.name} 中打开`, '未选择文件或文件夹');
     }
     const path = decodeURIComponent(selection[0].url()).slice(7);
     let suffix = '';
@@ -77,7 +80,7 @@ function run(args) {
     }
     result.add({
       uid: 'finder',
-      title: `在 Visual Studio Code 中打开文件${suffix} ${basename(path)}`,
+      title: `在 ${editor.name} 中打开文件${suffix} ${basename(path)}`,
       subtitle: summaryPath(path, 70),
       arg: path,
     });

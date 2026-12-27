@@ -23,12 +23,17 @@ function removeFileSync(path) {
  * @param {string} dstPath 目标文件的路径。
  */
 function moveFileSync(srcPath, dstPath) {
-  var dir = ObjC.unwrap($(dstPath).stringByDeletingLastPathComponent);
-  var fm = $.NSFileManager.defaultManager;
+  ensureParentDirectory(dstPath);
+  $.NSFileManager.defaultManager.moveItemAtPathToPathError(srcPath, dstPath, undefined);
+}
+
+// 新安装的工作流可能还没有自己的 alfred_workflow_data 目录。
+function ensureParentDirectory(path) {
+  const dir = ObjC.unwrap($(path).stringByDeletingLastPathComponent);
+  const fm = $.NSFileManager.defaultManager;
   if (!fm.fileExistsAtPath(dir)) {
     fm.createDirectoryAtPathWithIntermediateDirectoriesAttributesError(dir, true, undefined, undefined);
   }
-  fm.moveItemAtPathToPathError(srcPath, dstPath, undefined);
 }
 
 /**
@@ -46,6 +51,7 @@ function readFileSync(path) {
  * @param {string} data 文件的数据。
  */
 function writeFileSync(path, data) {
+  ensureParentDirectory(path);
   ObjC.wrap(data).writeToFileAtomicallyEncodingError(path, true, $.NSUTF8StringEncoding, undefined);
 }
 
