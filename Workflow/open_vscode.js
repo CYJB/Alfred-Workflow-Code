@@ -13,6 +13,7 @@ let require;
   require = eval(content)(app);
 }
 
+const editor = require('./lib/editor');
 const { Cache } = require('./lib/cache');
 
 function run(argv) {
@@ -20,6 +21,8 @@ function run(argv) {
   if (!path) {
     return;
   }
+
+  editor.open(path);
 
   ObjC.import("stdlib");
   const historyCount = Number.parseInt($.getenv("HISTORY_COUNT"));
@@ -29,13 +32,5 @@ function run(argv) {
     const history = new Cache(historyPath);
     history.add(path, {});
     history.save(historyCount);
-  }
-
-  if (path.endsWith('/')) {
-    // 是文件夹，总是使用新实例。
-    app.doShellScript(`"$VSC_PATH/Contents/Resources/app/bin/code" "${path}"`);
-  } else {
-    // 是文件，尽量复用现有实例。
-    app.doShellScript(`"$VSC_PATH/Contents/Resources/app/bin/code" -r "${path}"`);
   }
 }

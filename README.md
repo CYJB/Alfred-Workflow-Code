@@ -28,3 +28,13 @@
 - `VSC_PATH`：Visual Studio Code 的安装路径。
 
 ![Configure workflow and variables](images/variables.png)
+
+## 使用 Zed 打开
+
+Zed 版本与 VS Code 版本可以同时安装，命令和历史记录相互独立。
+
+1. 在 Zed 的命令面板中运行 [`cli: install cli binary`](https://zed.dev/docs/reference/cli) 安装命令行工具。
+2. 在仓库根目录运行 `python3 build_zed.py`，双击生成的 `zed.alfredworkflow` 导入 Alfred。
+3. 在访达中选中文件或文件夹，输入 `zed` 并回车。文件会添加到现有工作区，文件夹会在新窗口中打开。
+
+输入 `zed` 加空格和关键词可搜索历史记录，按住 Option 回车可移除记录。若使用自定义安装路径，请将工作流变量 `ZED_CLI` 从默认的 `/usr/local/bin/zed` 改为可执行文件的完整路径。
